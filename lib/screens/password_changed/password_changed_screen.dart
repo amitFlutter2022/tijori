@@ -1,0 +1,133 @@
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:pinput/pinput.dart';
+import 'package:tijori/constants/app_button.dart';
+import 'package:tijori/constants/app_color.dart';
+import 'package:tijori/constants/app_font.dart';
+import 'package:tijori/constants/background_color_widget.dart';
+import 'package:tijori/routs/route_strings.dart';
+
+import '../../constants/app_assets.dart';
+import '../../constants/custom_text_field.dart';
+import '../../utils/image_view.dart';
+
+// Registration Screen
+class PasswordChangedScreen extends StatefulWidget {
+  const PasswordChangedScreen({Key? key}) : super(key: key);
+
+  @override
+  State<PasswordChangedScreen> createState() => _PasswordChangedScreenState();
+}
+
+class _PasswordChangedScreenState extends State<PasswordChangedScreen> {
+
+
+  @override
+  void dispose() {
+     super.dispose();
+  }
+
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
+  @override
+  Widget build(BuildContext context) {
+
+
+    return BackgroundColorWidget(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(surfaceTintColor: Colors.transparent,
+          backgroundColor: Colors.transparent,
+          centerTitle: true,
+          leadingWidth: Get.width * 0.2,
+          leading: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(width: 16),
+              GestureDetector(
+                onTap: () => Get.back(),
+
+                child: ImageView(path: AppAssets.icBack, width: 52),
+              ),
+            ],
+          ),
+          title: Text('Password changed', style: w700_28p()),
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+             crossAxisAlignment: CrossAxisAlignment.start,
+             children: [
+               SizedBox(height: 10),
+               // Sign In Link
+               Center(
+                 child: Text(
+                   'Your password was successfully updated',
+                   style: w400_14p(),
+                 ),
+               ),
+
+
+
+
+               const SizedBox(height: 16),
+
+               Container(
+                 alignment: Alignment.topCenter,
+                 height: 250,
+                  width: Get.width,
+                 child: Stack(
+                   fit: StackFit.expand,
+                   children: [
+                     Positioned(
+                       left: 0,
+                       right: 0,
+                       child: Column(
+                         children: [
+                           Container(
+                             margin: EdgeInsets.only(top: 32),
+                             width: 195,
+                             height: 195,
+                             decoration: BoxDecoration(
+                               color: AppColor.cF3FAFC,
+                               shape: BoxShape.circle,
+                             ),
+                           ),
+                         ],
+                       ),
+                     ),
+                     Align(
+                       alignment: AlignmentGeometry.topCenter,
+                       child: Container(
+                         margin: EdgeInsets.only(top: 0),
+                         child: ImageView(
+                           path: AppAssets.icLike,
+                           width: 180,
+                         ),
+                       ),
+                     ),
+
+                   ],
+                 ),
+               ),
+
+
+               AppButton.gradient(text: 'Get access to the app'.toUpperCase(),textStyle: w400_14p(color: Colors.white), onPressed: (){
+                 Get.offAllNamed(RouteStrings.dashboardScreen);
+               }),
+
+
+
+
+
+
+             ],
+                          ),
+          ),
+        ),
+      ),
+    );
+  }
+}
