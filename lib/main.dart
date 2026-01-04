@@ -9,10 +9,15 @@ import 'package:tijori/screens/splash/splash_screen.dart';
 
 import 'constants/languages.dart';
 import 'constants/local_storage.dart';
+import 'controllers/auth_controller.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init();
+
+  // Initialize AuthController globally
+  Get.put(AuthController());
+
   runApp(MyApp());
 }
 

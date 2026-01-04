@@ -12,339 +12,156 @@ import '../../constants/background_color_widget.dart';
 import '../../constants/create_reminder_button.dart';
 import '../../main.dart';
 import '../../utils/image_view.dart';
+import 'add_bucket_controller.dart';
 
-class AddBucketScreen extends StatefulWidget {
-  AddBucketScreen({super.key});
-
-  @override
-  State<AddBucketScreen> createState() => _AddBucketScreenState();
-}
-
-class _AddBucketScreenState extends State<AddBucketScreen> {
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _descriptionController = TextEditingController();
-  final TextEditingController _documentController = TextEditingController();
-
-  String _selectedCategory = '/chooseContractCategoryScreen';
-
-    List<CategoryItem> _categories =[];
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedCategory = 'contract'; // Default selection
-
-
-
-    if(MyApp.isCommercial)
-      _categories = [
-        CategoryItem(
-          id: '/chooseContractCategoryScreen',
-          title: 'Contract',
-          icon: AppAssets.icBucketContract,
-          color: Color(0xFFFF4D7D),
-        ),
-        CategoryItem(
-          id: '/commercialAboutCompanyDocumentsFieldsScreen',
-          title: 'Company documents',
-          icon: AppAssets.icBucketPersonalDocuments,
-          color: Colors.white,
-        ),
-        CategoryItem(
-          id: '/commercialAboutWorkerFieldsScreen',
-          title: 'Workers',
-          icon: AppAssets.icWorker,
-          color: Colors.white,
-        ),
-        CategoryItem(
-          id: '/aboutAppointmentFieldsScreen',
-          title: 'Appointments',
-          icon: AppAssets.icBucketAppointments,
-          color: Colors.white,
-        ),
-        CategoryItem(
-          id: 'Invoices',
-          title: 'MY Invoices',
-          icon: AppAssets.icInvoice,
-          color: Colors.white,
-        ),
-        CategoryItem(
-          id: '/commercialAboutSupplierFieldsScreen',
-          title: 'suppliers list',
-          icon: AppAssets.icSupplier,
-          color: Colors.white,
-        ),
-        CategoryItem(
-          id: 'other',
-          title: 'Others',
-          icon: AppAssets.icAdd,
-          color: Colors.white,
-        ),
-      ];
-      else
-      _categories = [
-        CategoryItem(
-          id: '/chooseContractCategoryScreen',
-          title: 'CONTRACT',
-          icon: AppAssets.icBucketContract,
-          color: Color(0xFFFF4D7D),
-        ),
-        CategoryItem(
-          id: '/chooseWarrantyCategoryScreen',
-          title: 'WARRANTIES',
-          icon: AppAssets.icBucketWarranties,
-          color: Colors.white,
-        ),
-        CategoryItem(
-          id: 'insurance',
-          title: 'INSURANCE',
-          icon: AppAssets.icBucketInsurance,
-          color: Colors.white,
-        ),
-        CategoryItem(
-          id: 'personal_doc',
-          title: 'PERSONAL DOC',
-          icon: AppAssets.icBucketPersonalDocuments,
-          color: Colors.white,
-        ),
-        CategoryItem(
-          id: '/aboutTripFieldsScreen',
-          title: 'MY TRIPS',
-          icon: AppAssets.icBucketMyTrips,
-          color: Colors.white,
-        ),
-        CategoryItem(
-          id: '/aboutAppointmentFieldsScreen',
-          title: 'MY APPOINTMENTS',
-          icon: AppAssets.icBucketAppointments,
-          color: Colors.white,
-        ),
-        CategoryItem(
-          id: '/aboutMedicineFieldsScreen',
-          title: 'MY MEDICINE',
-          icon: AppAssets.icBucketMedicine,
-          color: Colors.white,
-        ),
-      ] ;
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _descriptionController.dispose();
-    _documentController.dispose();
-    super.dispose();
+class AddBucketScreen extends GetView<AddBucketController> {
+  AddBucketScreen({super.key}) {
+    // Initialize controller if not already initialized
+    Get.put(AddBucketController());
   }
 
   @override
   Widget build(BuildContext context) {
     return BackgroundColorWidget(
       colors: [Color(0XFFF5F5F5), Color(0XFFBDEBF5)],
-
       child: SafeArea(
         child: Scaffold(
           backgroundColor: Colors.transparent,
-
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildHeader(),
               Expanded(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(height: 20),
+                child: Obx(() {
+                  if (controller.isLoading.value) {
+                    return Center(
+                      child: CircularProgressIndicator(
+                        color: AppColor.cFA3A63,
+                      ),
+                    );
+                  }
 
-                      Container(
-                        padding: EdgeInsets.symmetric(vertical: 20),
-                        width: Get.width,
-                        decoration: BoxDecoration(
-                          border: Border.all(color: AppColor.c34362D),
-                          borderRadius: BorderRadius.circular(20),
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: 20),
+                        Container(
+                          padding: EdgeInsets.symmetric(vertical: 20),
+                          width: Get.width,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: AppColor.c34362D),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Column(
+                            children: [
+                              ImageView(path: AppAssets.icFolder, width: 24),
+                              Text('New Bucket', style: w700_18p()),
+                            ],
+                          ),
                         ),
-                        child: Column(
+                        SizedBox(height: 20),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            ImageView(path: AppAssets.icFolder, width: 24),
-                            Text('New Bucket', style: w700_18p()),
+                            Text('Add Bucket', style: w700_28p()),
+                            Container(
+                              padding: EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: Color(0X0D000000),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Row(
+                                children: [
+                                  Text('1', style: w700_18p()),
+                                  Text('/3', style: w400_14p()),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
-                      ),
-
-                      SizedBox(height: 20),
-                      // Add Bucket Title
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('Add Bucket', style: w700_28p()),
-
-                          Container(
-                            padding: EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: Color(0X0D000000),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Row(
-                              children: [
-                                Text('1', style: w700_18p()),
-                                Text('/3', style: w400_14p()),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      SizedBox(height: 15),
-
-                      // Subtitle
-                      Text('Add a Bucket to manage', style: w400_14p()),
-
-                      SizedBox(height: 15),
-
-                      CustomTextField(
-                        label: 'Enter a Name',
-                        transparent: false,
-                        isRequired: true,
-                        hint: "Enter Bucket’s Name",
-                      ),
-                      SizedBox(height: 15),
-                      CustomTextField(
-                        label: 'Informations about the Bucket',
-                        transparent: false,
-                        isRequired: true,
-                        maxLines: 4,
-                        hint: "Describe the Bucket in few words...",
-                      ),
-                      SizedBox(height: 15),
-
-                      Divider(color: Color(0X0D000000), height: 1),
-                      SizedBox(height: 15),
-
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'What do you want to add to this Bucket?',
-                              style: w400_14p(),
-                              maxLines: 2,
-                            ),
-                          ),
-                          SizedBox(width: 8),
-                          if(!MyApp.isCommercial)
-                          TextButton.icon(
-                            onPressed: () {
-                              Get.bottomSheet(
-                                CategoryNameSheet(),
-                                isScrollControlled: true,
-                              );
-                            },
-                            icon: ImageView(path: AppAssets.icAdd, width: 18),
-                            label: Text('Add New Category', style: w400_14p()),
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.black87,
-
-                              backgroundColor: Color(0X0D000000),
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      SizedBox(height: 15),
-
-                      // What do you want to add to this Bucket?
-
-                      // Category Grid
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: NeverScrollableScrollPhysics(),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          childAspectRatio: 1.8,
+                        SizedBox(height: 15),
+                        Text('Add a Bucket to manage', style: w400_14p()),
+                        SizedBox(height: 15),
+                        CustomTextField(
+                          controller: controller.nameController,
+                          label: 'Enter a Name',
+                          transparent: false,
+                          isRequired: true,
+                          hint: "Enter Bucket's Name",
                         ),
-                        itemCount: _categories.length,
-                        itemBuilder: (context, index) {
-                          final category = _categories[index];
-                          final isSelected = _selectedCategory == category.id;
-
-                          return GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                _selectedCategory = category.id;
-                              });
-                            },
-                            child: Container(
-                              padding: EdgeInsets.only(left: 20),
-                              alignment: AlignmentDirectional.centerStart,
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? AppColor.cFA3A63
-                                    : Colors.white,
-                                borderRadius: BorderRadius.circular(16),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.05),
-                                    blurRadius: 4,
-                                    offset: Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  ImageView(
-                                    path: category.icon,
-                                    width: 24,
-                                    color: isSelected ? Colors.white : null,
-                                  ),
-                                  SizedBox(height: 10),
-                                  Text(
-                                    category.title.toUpperCase(),
-                                    style: w700_18p(
-                                      color: isSelected
-                                          ? Colors.white
-                                          : AppColor.c34362D,
-                                    ),
-                                  ),
-                                ],
+                        SizedBox(height: 15),
+                        CustomTextField(
+                          controller: controller.descriptionController,
+                          label: 'Informations about the Bucket',
+                          transparent: false,
+                          isRequired: true,
+                          maxLines: 4,
+                          hint: "Describe the Bucket in few words...",
+                        ),
+                        SizedBox(height: 15),
+                        Divider(color: Color(0X0D000000), height: 1),
+                        SizedBox(height: 15),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'What do you want to add to this Bucket?',
+                                style: w400_14p(),
+                                maxLines: 2,
                               ),
                             ),
-                          );
-                        },
-                      ),
+                            SizedBox(width: 8),
+                            if (!MyApp.isCommercial)
+                              TextButton.icon(
+                                onPressed: () async {
+                                  final result = await Get.bottomSheet(
+                                    CategoryNameSheet(),
+                                    isScrollControlled: true,
+                                  );
 
-                      SizedBox(height: 15),
-
-                      CustomTextField(
-                        label:MyApp.isCommercial?'Upload the contract': 'Enter a document',
-                        hint:MyApp.isCommercial?'Upload the file (PDF, Jpeg, Docx, RTF, Wps, Xsl...)': "Upload the file (PDF, Word...)",
-                        isRequired: MyApp.isCommercial,
-                        suffixIcon: ImageView(
-                          path: AppAssets.icUpload,
-                          width: 24,
+                                  // Refresh categories if a new one was created
+                                  if (result == true) {
+                                    controller.fetchCategories();
+                                  }
+                                },
+                                icon: ImageView(path: AppAssets.icAdd, width: 18),
+                                label: Text('Add New Category', style: w400_14p()),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Colors.black87,
+                                  backgroundColor: Color(0X0D000000),
+                                ),
+                              ),
+                          ],
                         ),
-                      ),
-
-                      SizedBox(height: 15),
-
-                      // Next Button
-                      AppButton.gradient(
-                        text: 'Next'.toUpperCase(),
-                        onPressed: () {
-                          Get.toNamed(_selectedCategory);
-                        },
-                        textStyle: w400_14p(color: Colors.white),
-                      ),
-
-                      SizedBox(height: 40),
-                    ],
-                  ),
-                ),
+                        SizedBox(height: 15),
+                        _buildCategoryGrid(),
+                        SizedBox(height: 15),
+                        CustomTextField(
+                          controller: controller.documentController,
+                          label: MyApp.isCommercial ? 'Upload the contract' : 'Enter a document',
+                          hint: MyApp.isCommercial
+                              ? 'Upload the file (PDF, Jpeg, Docx, RTF, Wps, Xsl...)'
+                              : "Upload the file (PDF, Word...)",
+                          isRequired: MyApp.isCommercial,
+                          suffixIcon: ImageView(
+                            path: AppAssets.icUpload,
+                            width: 24,
+                          ),
+                        ),
+                        SizedBox(height: 15),
+                        AppButton.gradient(
+                          text: 'Next'.toUpperCase(),
+                          onPressed: controller.onNextPressed,
+                          textStyle: w400_14p(color: Colors.white),
+                        ),
+                        SizedBox(height: 40),
+                      ],
+                    ),
+                  );
+                }),
               ),
             ],
           ),
@@ -353,36 +170,113 @@ class _AddBucketScreenState extends State<AddBucketScreen> {
     );
   }
 
+  Widget _buildCategoryGrid() {
+    return Obx(() {
+      if (controller.categories.isEmpty) {
+        return Center(
+          child: Padding(
+            padding: EdgeInsets.all(20),
+            child: Text(
+              'No categories available',
+              style: w400_14p(color: Colors.grey),
+            ),
+          ),
+        );
+      }
+
+      return GridView.builder(
+        shrinkWrap: true,
+        physics: NeverScrollableScrollPhysics(),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          childAspectRatio: 1.8,
+        ),
+        itemCount: controller.categories.length,
+        itemBuilder: (context, index) {
+          final category = controller.categories[index];
+
+          return _buildCategoryItem(category);
+        },
+      );
+    });
+  }
+
+  Widget _buildCategoryItem(category) {
+    return Obx(() {
+      final isSelected = controller.selectedCategoryId.value == category.id;
+
+      return GestureDetector(
+        onTap: () {
+          print('📱 Category tapped: ${category.name}');
+          controller.selectCategory(category.id);
+        },
+        child: Container(
+          padding: EdgeInsets.only(left: 20),
+          alignment: AlignmentDirectional.centerStart,
+          decoration: BoxDecoration(
+            color: isSelected ? AppColor.cFA3A63 : Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 4,
+                offset: Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              if (category.categoryIcon != null)
+                Image.network(
+                  category.categoryIcon!,
+                  width: 24,
+                  height: 24,
+                  color: isSelected ? Colors.white : null,
+                  errorBuilder: (context, error, stackTrace) {
+                    return ImageView(
+                      path: AppAssets.icFolder,
+                      width: 24,
+                      color: isSelected ? Colors.white : null,
+                    );
+                  },
+                )
+              else
+                ImageView(
+                  path: AppAssets.icFolder,
+                  width: 24,
+                  color: isSelected ? Colors.white : null,
+                ),
+              SizedBox(height: 10),
+              Text(
+                category.name.toUpperCase(),
+                style: w700_18p(
+                  color: isSelected ? Colors.white : AppColor.c34362D,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+
   Widget _buildHeader() {
     return Container(
       padding: EdgeInsets.all(16),
       child: Row(
         children: [
-          // Profile Image
           BackButton(),
           Spacer(),
-
-          // Create Reminder Button
           CreateReminderButton(),
           SizedBox(width: 10),
-          // Menu Button
           SettingsButton(),
         ],
       ),
     );
   }
-}
-
-class CategoryItem {
-  final String id;
-  final String title;
-  final String icon;
-  final Color color;
-
-  CategoryItem({
-    required this.id,
-    required this.title,
-    required this.icon,
-    required this.color,
-  });
 }

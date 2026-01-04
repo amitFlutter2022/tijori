@@ -37,7 +37,7 @@ class LoginScreen extends StatelessWidget {
               ),
             ],
           ),
-          title: Text('Sign In', style: w700_28p()),
+          title: Text('kSignIn'.tr, style: w700_28p()),
         ),
         body: SafeArea(
           child: SingleChildScrollView(
@@ -53,13 +53,13 @@ class LoginScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text('I don\'t have an account. ', style: w400_14p()),
+                        Text('kIDontHaveAnAccount'.tr, style: w400_14p()),
                         GestureDetector(
                           onTap: () {
                             Get.toNamed(RouteStrings.personalRegisterScreen);
                           },
                           child: Text(
-                            'Create an Account',
+                            'kCreateAnAccount'.tr,
                             style: w600_14p().copyWith(
                               decoration: TextDecoration.underline,
                             ),
@@ -71,8 +71,8 @@ class LoginScreen extends StatelessWidget {
                   const SizedBox(height: 40),
                   // Email or Phone Field
                   CustomTextField(
-                    label: 'Phone Number or Email',
-                    hint: 'Enter your Phone number or Email',
+                    label: 'kPhoneNumberOrEmail'.tr,
+                    hint: 'kEnterYourPhoneNumberOrEmail'.tr,
                     controller: controller.emailOrPhoneController,
                     keyboardType: TextInputType.text,
                     suffixIcon: ImageView(
@@ -86,8 +86,8 @@ class LoginScreen extends StatelessWidget {
                   // Password Field
                   Obx(
                     () => CustomTextField(
-                      label: 'Password',
-                      hint: '******',
+                      label: 'kPassword'.tr,
+                      hint: 'kStarStarStarStarStarStar'.tr,
                       controller: controller.passwordController,
                       isPassword: !controller.showPassword.value,
                       suffixIcon: Container(
@@ -112,7 +112,7 @@ class LoginScreen extends StatelessWidget {
                       Get.toNamed(RouteStrings.forgotPasswordScreen);
                     },
                     child: Text(
-                      'I forgot my password',
+                      'kIForgotMyPassword'.tr,
                       style: w600_16p().copyWith(
                         decoration: TextDecoration.underline,
                       ),
@@ -126,7 +126,7 @@ class LoginScreen extends StatelessWidget {
                             child: CircularProgressIndicator(),
                           )
                         : AppButton.gradient(
-                            text: 'SIGN IN',
+                            text: 'kSignInButton'.tr,
                             onPressed: controller.login,
                           ),
                   ),
@@ -135,7 +135,7 @@ class LoginScreen extends StatelessWidget {
                   const SizedBox(height: 40),
                   Center(
                     child: Text(
-                      'Or use social media account to Sign In',
+                      'kOrUseSocialMediaAccountToSignIn'.tr,
                       style: w400_14p(),
                     ),
                   ),
@@ -146,7 +146,7 @@ class LoginScreen extends StatelessWidget {
                       Expanded(
                         child: AppButton.solid(
                           backgroundColor: AppColor.c80FFFFFF,
-                          text: 'APPLE',
+                          text: 'kApple'.tr,
                           onPressed: () {},
                           textStyle: w500_14p(),
                           image: ImageView(
@@ -160,7 +160,7 @@ class LoginScreen extends StatelessWidget {
                       Expanded(
                         child: AppButton.solid(
                           backgroundColor: AppColor.c80FFFFFF,
-                          text: 'GOOGLE',
+                          text: 'kGoogle'.tr,
                           onPressed: () {},
                           textStyle: w500_14p(),
                           image: ImageView(

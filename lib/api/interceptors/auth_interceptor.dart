@@ -9,8 +9,16 @@ class AuthInterceptor extends Interceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     // Add access token to headers if available
     final token = _storage.read(ApiConfig.accessTokenKey);
+
+    // Debug logging
+    print('🔑 AuthInterceptor: Token exists: ${token != null && token.isNotEmpty}');
     if (token != null && token.isNotEmpty) {
+      print('🔑 AuthInterceptor: Token value: ${token.substring(0, 20)}...');
       options.headers['Authorization'] = 'Bearer $token';
+      print('🔑 AuthInterceptor: Authorization header added');
+    } else {
+      print('⚠️ AuthInterceptor: No token found in storage');
+      print('⚠️ Storage key used: ${ApiConfig.accessTokenKey}');
     }
 
     super.onRequest(options, handler);

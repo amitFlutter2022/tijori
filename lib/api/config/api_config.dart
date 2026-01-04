@@ -37,6 +37,15 @@ class ApiConfig {
   static const String forgotPasswordEndpoint = '/auth/forgot-password';
   static const String resetPasswordEndpoint = '/auth/reset-password';
   static const String verifyOtpEndpoint = '/auth/verify-otp';
+  static const String sendOtpEmailEndpoint = '/auth/send-otp-email';
+  static const String sendOtpPhoneEndpoint = '/auth/send-otp-phone';
+
+  // Category Endpoints
+  static const String myCategoriesEndpoint = '/categories/my-categories';
+  static const String createCategoryEndpoint = '/categories/create-category';
+
+  // Subcategory Endpoints
+  static String subcategoriesByCategoryEndpoint(String categoryId) => '/subcategories/category/$categoryId';
 
   // Storage Keys
   static const String accessTokenKey = 'access_token';

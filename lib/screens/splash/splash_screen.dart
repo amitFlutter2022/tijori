@@ -8,6 +8,8 @@ import 'package:tijori/routs/route_strings.dart';
 import 'package:tijori/utils/image_view.dart';
 
 import '../../constants/background_color_widget.dart';
+import '../../controllers/auth_controller.dart';
+import '../../main.dart';
 
 class SplashScreen extends StatefulWidget {
   @override
@@ -18,12 +20,27 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _navigateToOnboarding();
+    _checkAuthAndNavigate();
   }
 
-  void _navigateToOnboarding() async {
+  void _checkAuthAndNavigate() async {
+    // Wait for splash animation
     await Future.delayed(Duration(seconds: 2));
-    Get.offNamed(RouteStrings.onboardingScreen);
+
+    // Get auth controller
+    final authController = AuthController.instance;
+
+    // Check if user is logged in
+    if (authController.isLoggedIn) {
+      // Update MyApp.isCommercial based on user data
+      MyApp.isCommercial = authController.isCommercialUser;
+
+      // Navigate to dashboard
+      Get.offAllNamed(RouteStrings.dashboardScreen);
+    } else {
+      // Navigate to onboarding/welcome screen
+      Get.offNamed(RouteStrings.onboardingScreen);
+    }
   }
 
   @override

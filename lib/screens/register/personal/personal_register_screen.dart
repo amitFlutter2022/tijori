@@ -4,13 +4,13 @@ import 'package:tijori/constants/app_button.dart';
 import 'package:tijori/constants/app_color.dart';
 import 'package:tijori/constants/app_font.dart';
 import 'package:tijori/constants/background_color_widget.dart';
-import 'package:tijori/screens/register/personal_register_controller.dart';
+import 'package:tijori/screens/register/personal/personal_register_controller.dart';
 
-import '../../constants/app_assets.dart';
-import '../../constants/custom_text_field.dart';
-import '../../constants/phone_number_field.dart';
-import '../../routs/route_strings.dart';
-import '../../utils/image_view.dart';
+import '../../../constants/app_assets.dart';
+import '../../../constants/custom_text_field.dart';
+import '../../../constants/phone_number_field.dart';
+import '../../../routs/route_strings.dart';
+import '../../../utils/image_view.dart';
 
 // Registration Screen
 class PersonalRegisterScreen extends StatelessWidget {
@@ -39,7 +39,7 @@ class PersonalRegisterScreen extends StatelessWidget {
               ),
             ],
           ),
-          title: Text('Create an Account', style: w700_28p()),
+          title: Text('kCreateAnAccountTitle'.tr, style: w700_28p()),
         ),
         body: SafeArea(
           child: Column(
@@ -60,7 +60,7 @@ class PersonalRegisterScreen extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                'I already have an account. ',
+                                'kIAlreadyHaveAnAccount'.tr,
                                 style: w400_14p(),
                               ),
                               GestureDetector(
@@ -68,7 +68,7 @@ class PersonalRegisterScreen extends StatelessWidget {
                                   Get.toNamed(RouteStrings.signINScreen);
                                 },
                                 child: Text(
-                                  'Sign In',
+                                  'kSignIn'.tr,
                                   style: w600_14p().copyWith(
                                     decoration: TextDecoration.underline,
                                   ),
@@ -80,9 +80,15 @@ class PersonalRegisterScreen extends StatelessWidget {
                         const SizedBox(height: 40),
                         // Full Name Field
                         CustomTextField(
-                          label: 'Full Name',
-                          hint: 'Enter Full Name',
+                          label: 'kFullName'.tr,
+                          hint: 'kEnterFullName'.tr,
                           controller: controller.nameController,
+                          focusNode: controller.nameFocusNode,
+                          textCapitalization: TextCapitalization.words,
+                          textInputAction: TextInputAction.next,
+                          onFieldSubmitted: (_) {
+                            controller.phoneFocusNode.requestFocus();
+                          },
                           suffixIcon: ImageView(
                             path: AppAssets.icUser,
                             width: 24,
@@ -93,22 +99,32 @@ class PersonalRegisterScreen extends StatelessWidget {
                         const SizedBox(height: 24),
                         // Phone Number Field
                         PhoneNumberField(
-                          label: 'Phone Number',
+                          label: 'kPhoneNumber'.tr,
+                          controller: controller.phoneController,
+                          focusNode: controller.phoneFocusNode,
+                          textInputAction: TextInputAction.next,
+                          onFieldSubmitted: (_) {
+                            controller.emailFocusNode.requestFocus();
+                          },
                           suffixIcon: ImageView(
                             path: AppAssets.icPhone,
                             width: 24,
                             height: 24,
                           ),
-                          controller: controller.phoneController,
                           validator: controller.validatePhone,
                         ),
                         const SizedBox(height: 24),
                         // Email Field
                         CustomTextField(
-                          label: 'Email',
-                          hint: 'E.g.: User@domain.com',
+                          label: 'kEmail'.tr,
+                          hint: 'kEgUserAtDomainCom'.tr,
                           controller: controller.emailController,
+                          focusNode: controller.emailFocusNode,
                           keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          onFieldSubmitted: (_) {
+                            controller.passwordFocusNode.requestFocus();
+                          },
                           suffixIcon: ImageView(
                             path: AppAssets.icMail,
                             width: 24,
@@ -120,10 +136,15 @@ class PersonalRegisterScreen extends StatelessWidget {
                         // Password Field
                         Obx(
                           () => CustomTextField(
-                            label: 'Password',
-                            hint: '******',
+                            label: 'kPassword'.tr,
+                            hint: 'kStarStarStarStarStarStar'.tr,
                             controller: controller.passwordController,
+                            focusNode: controller.passwordFocusNode,
                             isPassword: !controller.showPassword.value,
+                            textInputAction: TextInputAction.next,
+                            onFieldSubmitted: (_) {
+                              controller.confirmPasswordFocusNode.requestFocus();
+                            },
                             suffixIcon: Container(
                               margin: const EdgeInsetsDirectional.only(end: 12),
                               child: IconButton(
@@ -144,10 +165,16 @@ class PersonalRegisterScreen extends StatelessWidget {
                         // Confirm Password Field
                         Obx(
                           () => CustomTextField(
-                            label: 'Confirm Password',
-                            hint: '******',
+                            label: 'kConfirmPasswordLabel'.tr,
+                            hint: 'kStarStarStarStarStarStar'.tr,
                             controller: controller.confirmPasswordController,
+                            focusNode: controller.confirmPasswordFocusNode,
                             isPassword: !controller.showConfirmPassword.value,
+                            textInputAction: TextInputAction.done,
+                            onFieldSubmitted: (_) {
+                              // Unfocus keyboard when done
+                              FocusScope.of(context).unfocus();
+                            },
                             suffixIcon: Container(
                               margin: const EdgeInsetsDirectional.only(end: 12),
                               child: IconButton(
@@ -196,11 +223,11 @@ class PersonalRegisterScreen extends StatelessWidget {
                                       ),
                                       children: [
                                         TextSpan(
-                                          text: 'I have read and accept the ',
+                                          text: 'kIHaveReadAndAcceptThe'.tr,
                                           style: w400_14p(),
                                         ),
                                         TextSpan(
-                                          text: 'terms and conditions.',
+                                          text: 'kTermsAndConditionsDot'.tr,
                                           style: w600_14p().copyWith(
                                             decoration:
                                                 TextDecoration.underline,
@@ -222,7 +249,7 @@ class PersonalRegisterScreen extends StatelessWidget {
                                   child: CircularProgressIndicator(),
                                 )
                               : AppButton.gradient(
-                                  text: 'REGISTER',
+                                  text: 'kRegister'.tr,
                                   onPressed: controller.register,
                                 ),
                         ),
@@ -233,7 +260,7 @@ class PersonalRegisterScreen extends StatelessWidget {
 
                         Center(
                           child: Text(
-                            'Or use social media account to Sign Up',
+                            'kOrUseSocialMediaAccountToSignUp'.tr,
                             style: w400_14p(),
                           ),
                         ),
@@ -246,7 +273,7 @@ class PersonalRegisterScreen extends StatelessWidget {
                             Expanded(
                               child: AppButton.solid(
                                 backgroundColor: AppColor.c80FFFFFF,
-                                text: 'APPLE',
+                                text: 'kApple'.tr,
                                 onPressed: () {},
                                 textStyle: w500_14p(),
                                 image: ImageView(
@@ -260,7 +287,7 @@ class PersonalRegisterScreen extends StatelessWidget {
                             Expanded(
                               child: AppButton.solid(
                                 backgroundColor: AppColor.c80FFFFFF,
-                                text: 'GOOGLE',
+                                text: 'kGoogle'.tr,
                                 onPressed: () {},
                                 textStyle: w500_14p(),
                                 image: ImageView(

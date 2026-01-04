@@ -6,10 +6,10 @@ import 'package:tijori/constants/app_font.dart';
 import 'package:tijori/constants/background_color_widget.dart';
 import 'package:tijori/constants/phone_number_field.dart';
 
-import '../../constants/app_assets.dart';
-import '../../constants/custom_text_field.dart';
-import '../../routs/route_strings.dart';
-import '../../utils/image_view.dart';
+import '../../../constants/app_assets.dart';
+import '../../../constants/custom_text_field.dart';
+import '../../../routs/route_strings.dart';
+import '../../../utils/image_view.dart';
 
 // Registration Screen
 class CommercialRegisterScreen2 extends StatefulWidget {

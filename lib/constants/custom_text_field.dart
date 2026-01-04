@@ -22,6 +22,9 @@ class CustomTextField extends StatelessWidget {
   final bool transparent;
   final TextCapitalization textCapitalization;
   final List<TextInputFormatter>? inputFormatters;
+  final TextInputAction? textInputAction;
+  final void Function(String)? onFieldSubmitted;
+  final FocusNode? focusNode;
 
   const CustomTextField({
     Key? key,
@@ -42,6 +45,9 @@ class CustomTextField extends StatelessWidget {
     this.showCounter = false,
     this.textCapitalization = TextCapitalization.none,
     this.inputFormatters,
+    this.textInputAction,
+    this.onFieldSubmitted,
+    this.focusNode,
   }) : super(key: key);
 
   @override
@@ -79,6 +85,9 @@ class CustomTextField extends StatelessWidget {
             maxLength: maxLength,
             textCapitalization: textCapitalization,
             inputFormatters: inputFormatters,
+            textInputAction: textInputAction,
+            onFieldSubmitted: onFieldSubmitted,
+            focusNode: focusNode,
             style: w600_14p(),
             decoration: InputDecoration(
               hintText: hint,

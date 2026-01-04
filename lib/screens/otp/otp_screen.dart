@@ -5,41 +5,17 @@ import 'package:tijori/constants/app_button.dart';
 import 'package:tijori/constants/app_color.dart';
 import 'package:tijori/constants/app_font.dart';
 import 'package:tijori/constants/background_color_widget.dart';
-import 'package:tijori/routs/route_strings.dart';
+import 'package:tijori/screens/otp/otp_controller.dart';
 
 import '../../constants/app_assets.dart';
 import '../../utils/image_view.dart';
 
-// Registration Screen
-class OtpScreen extends StatefulWidget {
+class OtpScreen extends StatelessWidget {
   const OtpScreen({Key? key}) : super(key: key);
 
   @override
-  State<OtpScreen> createState() => _OtpScreenState();
-}
-
-class _OtpScreenState extends State<OtpScreen> {
-  bool isMobileOtp = Get.arguments['isMobile'];
-  bool isForgotPassword = Get.arguments['isForgotPassword'];
-
-  final _formKey = GlobalKey<FormState>();
-
-  // Controllers
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool _showPassword = false;
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
-  @override
   Widget build(BuildContext context) {
+    final controller = Get.put(OtpController());
     final defaultPinTheme = PinTheme(
       width: 56,
       height: 56,
@@ -69,13 +45,13 @@ class _OtpScreenState extends State<OtpScreen> {
               ),
             ],
           ),
-          title: Text('OTP', style: w700_28p()),
+          title: Text('kOTP'.tr, style: w700_28p()),
         ),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Form(
-              key: _formKey,
+              key: controller.formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -83,7 +59,7 @@ class _OtpScreenState extends State<OtpScreen> {
                   // Sign In Link
                   Center(
                     child: Text(
-                      'We sent a One Time Password ',
+                      'kWeSentAOneTimePassword'.tr,
                       style: w400_14p(),
                     ),
                   ),
@@ -94,11 +70,8 @@ class _OtpScreenState extends State<OtpScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('to ', style: w400_14p()),
-                        Text(
-                          isMobileOtp ? '+965 45** **9' : 'ab...@...il.com',
-                          style: w700_18p(),
-                        ),
+                        Text('kTo'.tr + ' ', style: w400_14p()),
+                        Text(controller.getDisplayContact(), style: w700_18p()),
                       ],
                     ),
                   ),
@@ -147,26 +120,15 @@ class _OtpScreenState extends State<OtpScreen> {
                           alignment: AlignmentGeometry.topCenter,
                           child: Container(
                             margin: EdgeInsets.only(top: 170),
-                            child: Form(
-                              key: formKey,
-                              child: Pinput(
-                                length: 4,
-                                defaultPinTheme: defaultPinTheme
-                                    .copyDecorationWith(
-                                      color: AppColor.cF3FAFC,
-                                    ),
-
-                                // onCompleted: (pin) => controller.enteredOtp.value = pin,
-                                // validator: (value) {
-                                //   if (value == null || value.length != 4) {
-                                //     return StringConstant.kEnterValidOTP;
-                                //   }
-                                //   return null;
-                                // },
-                                pinputAutovalidateMode:
-                                    PinputAutovalidateMode.onSubmit,
-                                showCursor: true,
-                              ),
+                            child: Pinput(
+                              controller: controller.otpController,
+                              length: 4,
+                              defaultPinTheme: defaultPinTheme
+                                  .copyDecorationWith(color: AppColor.cF3FAFC),
+                              validator: controller.validateOtp,
+                              pinputAutovalidateMode:
+                                  PinputAutovalidateMode.onSubmit,
+                              showCursor: true,
                             ),
                           ),
                         ),
@@ -174,16 +136,14 @@ class _OtpScreenState extends State<OtpScreen> {
                     ),
                   ),
 
-                  AppButton.gradient(
-                    text: 'VERIFY',
-                    textStyle: w400_14p(color: Colors.white),
-                    onPressed: () {
-                      Get.offAllNamed(
-                        isForgotPassword
-                            ? RouteStrings.passwordChangedScreen
-                            : RouteStrings.accountCreatedScreen,
-                      );
-                    },
+                  Obx(
+                    () => controller.isLoading.value
+                        ? const Center(child: CircularProgressIndicator())
+                        : AppButton.gradient(
+                            text: 'kVerify'.tr,
+                            textStyle: w400_14p(color: Colors.white),
+                            onPressed: controller.verifyOtp,
+                          ),
                   ),
 
                   const SizedBox(height: 40),
@@ -192,23 +152,25 @@ class _OtpScreenState extends State<OtpScreen> {
 
                   Center(
                     child: Text(
-                      isMobileOtp
-                          ? 'I don’t have my phone right now'
-                          : "I can’t get access to my email box right now",
+                      controller.isMobileOtp
+                          ? 'kIDontHaveMyPhoneRightNow'.tr
+                          : 'kICantGetAccessToMyEmailRightNow'.tr,
                       style: w400_14p(),
                     ),
                   ),
 
                   const SizedBox(height: 40),
 
-                  AppButton.solid(
-                    text: isMobileOtp
-                        ? 'Send OTP by email'
-                        : 'Send OTP by Phone'.toUpperCase(),
-                    textStyle: w400_14p(),
-                    onPressed: () {
-                      Get.toNamed(RouteStrings.otpScreen,arguments: {'isMobile':isMobileOtp,'isForgotPassword':false});
-                    },
+                  Obx(
+                    () => controller.isLoading.value
+                        ? const Center(child: CircularProgressIndicator())
+                        : AppButton.solid(
+                            text: controller.isMobileOtp
+                                ? 'kSendOTPByEmail'.tr
+                                : 'kSendOTPByPhone'.tr,
+                            textStyle: w400_14p(),
+                            onPressed: controller.switchOtpMethod,
+                          ),
                   ),
                   const SizedBox(height: 40),
                 ],

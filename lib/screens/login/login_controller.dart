@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../api/models/login_request.dart';
 import '../../api/services/auth_service.dart';
+import '../../controllers/auth_controller.dart';
+import '../../main.dart';
 import '../../routs/route_strings.dart';
 
 class LoginController extends GetxController {
@@ -27,7 +29,7 @@ class LoginController extends GetxController {
 
   String? validateEmailOrPhone(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter Phone Number or Email';
+      return 'kPleaseEnterPhoneNumberOrEmail'.tr;
     }
 
     final trimmedValue = value.trim();
@@ -41,14 +43,14 @@ class LoginController extends GetxController {
     final isPhone = phoneRegex.hasMatch(trimmedValue);
 
     if (!isEmail && !isPhone) {
-      return 'Please enter a valid email or phone number';
+      return 'kPleaseEnterAValidEmailOrPhone'.tr;
     }
 
     // If it looks like a phone number, validate it has at least 10 digits
     if (isPhone) {
       final digitsOnly = trimmedValue.replaceAll(RegExp(r'[^\d]'), '');
-      if (digitsOnly.length < 10) {
-        return 'Phone number must be at least 10 digits';
+      if (digitsOnly.length < 8) {
+        return 'kPasswordMustBeAtLeast8Characters'.tr;
       }
     }
 
@@ -57,10 +59,10 @@ class LoginController extends GetxController {
 
   String? validatePassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter a password';
+      return 'kPleaseEnterAPassword'.tr;
     }
     if (value.length < 6) {
-      return 'Password must be at least 6 characters';
+      return 'kPasswordMustBeAtLeast6Characters'.tr;
     }
     return null;
   }
@@ -81,20 +83,16 @@ class LoginController extends GetxController {
       final response = await authService.login(request);
 
       if (response.success && response.data != null) {
-        // Save auth data
-        await authService.saveAuthData(
-          accessToken: response.data!.accessToken,
-          refreshToken: response.data!.refreshToken,
-          userData: response.data!.user.toJson(),
-        );
+        // Auth data is automatically saved by authService.login()
 
-        // Navigate to home screen
-        Get.offAllNamed(RouteStrings.dashboardScreen);
+        // Update MyApp.isCommercial based on user data
+        final authController = AuthController.instance;
+        MyApp.isCommercial = authController.isCommercialUser;
 
         // Show success message
         Get.snackbar(
-          'Success',
-          response.message ?? 'Login successful',
+          'kSuccess'.tr,
+          response.message ?? 'kLoginSuccessful'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.green.shade100,
           colorText: Colors.green.shade900,
@@ -102,11 +100,14 @@ class LoginController extends GetxController {
           borderRadius: 8,
           duration: const Duration(seconds: 2),
         );
+
+        // Navigate to home screen
+        Get.offAllNamed(RouteStrings.dashboardScreen);
       } else {
         // Show error message
         Get.snackbar(
-          'Error',
-          response.message ?? 'Login failed',
+          'kError'.tr,
+          response.message ?? 'kLoginFailed'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.red.shade100,
           colorText: Colors.red.shade900,
@@ -118,8 +119,8 @@ class LoginController extends GetxController {
     } catch (e) {
       // Show error message
       Get.snackbar(
-        'Error',
-        'An unexpected error occurred',
+        'kError'.tr,
+        'kAnUnexpectedErrorOccurred'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red.shade100,
         colorText: Colors.red.shade900,

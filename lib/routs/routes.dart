@@ -12,9 +12,8 @@ import 'package:tijori/screens/forgot_password/forgot_password_screen.dart';
 import 'package:tijori/screens/login/login_screen.dart';
 import 'package:tijori/screens/onboarding/onboarding_screen.dart';
 import 'package:tijori/screens/password_changed/password_changed_screen.dart';
-import 'package:tijori/screens/register/commercial_register_screen1.dart';
-import 'package:tijori/screens/register/commercial_register_screen2.dart';
-import 'package:tijori/screens/settings_screen/commercial_settings_screen.dart';
+import 'package:tijori/screens/register/commercial/commercial_register_screen1.dart';
+ import 'package:tijori/screens/settings_screen/commercial_settings_screen.dart';
 import 'package:tijori/screens/settings_screen/settings_screen.dart';
 import 'package:tijori/screens/welcome/welcome_screen.dart';
 
@@ -28,7 +27,8 @@ import '../screens/add_bucket/trip_bucket/about_trip_fields_screen.dart';
 import '../screens/add_bucket/worker_bucket/commercial_about_worker_fields_screen.dart';
 import '../screens/dashboard/dashboard_screen.dart';
 import '../screens/otp/otp_screen.dart';
-import '../screens/register/personal_register_screen.dart';
+import '../screens/register/commercial/commercial_register_screen2.dart';
+import '../screens/register/personal/personal_register_screen.dart';
 import '../screens/splash/splash_screen.dart';
 import 'route_strings.dart';
 

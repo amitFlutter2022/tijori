@@ -82,7 +82,10 @@ class _DocumentsContractFieldsScreenState
                                 SizedBox(width: 2),
 
                                 Text('Bucket:', style: w600_18p()),
-                                Text(' Constuction Villa Hazmi', style: w700_18p()),
+                                Text(
+                                  ' Constuction Villa Hazmi',
+                                  style: w700_18p(),
+                                ),
                               ],
                             ),
                             SizedBox(height: 10),
@@ -111,7 +114,6 @@ class _DocumentsContractFieldsScreenState
                           ],
                         ),
                       ),
-
 
                       SizedBox(height: 20),
                       // Add Bucket Title
@@ -144,49 +146,45 @@ class _DocumentsContractFieldsScreenState
                         style: w400_14p(),
                       ),
 
-
-
-
                       SizedBox(height: 20),
 
                       _buildAchievmentCard(
                         title: '1st Document',
                         content: {
-                          'Type of document':'Sponsorship of the Contract',
-                          'Upload the document':'Upload the file (PDF, Word...)',
-                          'Start Date':'Select a Start Date (Optional)',
-                          'End date':'Select an End date',
-                          'Extension Date':'Select an Extension Date',
-                         },
+                          'Type of document': 'Sponsorship of the Contract',
+                          'Upload the document':
+                              'Upload the file (PDF, Word...)',
+                          'Start Date': 'Select a Start Date (Optional)',
+                          'End date': 'Select an End date',
+                          'Extension Date': 'Select an Extension Date',
+                        },
                       ),
-SizedBox(height: 24,),
+                      SizedBox(height: 24),
 
                       _buildAchievmentCard(
                         title: '2nd Document',
                         content: {
-                          'Type of document':'Sponsorship of the Contract',
-                          'Upload the document':'Upload the file (PDF, Word...)',
-                          'Start Date':'Select a Start Date (Optional)',
-                          'End date':'Select an End date',
-                          'Extension Date':'Select an Extension Date',
+                          'Type of document': 'Sponsorship of the Contract',
+                          'Upload the document':
+                              'Upload the file (PDF, Word...)',
+                          'Start Date': 'Select a Start Date (Optional)',
+                          'End date': 'Select an End date',
+                          'Extension Date': 'Select an Extension Date',
                         },
                       ),
 
-                      SizedBox(height: 24,),
+                      SizedBox(height: 24),
                       _buildAchievmentCard(
                         title: '3rd Document',
                         content: {
-                          'Type of document':'Sponsorship of the Contract',
-                          'Upload the document':'Upload the file (PDF, Word...)',
-                          'Start Date':'Select a Start Date (Optional)',
-                          'End date':'Select an End date',
-                          'Extension Date':'Select an Extension Date',
+                          'Type of document': 'Sponsorship of the Contract',
+                          'Upload the document':
+                              'Upload the file (PDF, Word...)',
+                          'Start Date': 'Select a Start Date (Optional)',
+                          'End date': 'Select an End date',
+                          'Extension Date': 'Select an Extension Date',
                         },
                       ),
-
-
-
-
 
                       SizedBox(height: 15),
                       Align(
@@ -204,7 +202,6 @@ SizedBox(height: 24,),
                         ),
                       ),
                       SizedBox(height: 15),
-
                       AppButton.gradient(
                         text: 'add my bucket'.toUpperCase(),
                         onPressed: () {
@@ -244,16 +241,21 @@ SizedBox(height: 24,),
           Text(title, style: w600_14p()),
 
           ListView.builder(
-              shrinkWrap: true,physics: NeverScrollableScrollPhysics(),
-              itemCount: content.keys.length,
-              itemBuilder: (c,i){
-            return Column(children: [
-              SizedBox(height: 15),
-              _buildFieldItem(content.keys.toList()[i], content.values.toList()[i]),
-            ],);
-          }),
-
-
+            shrinkWrap: true,
+            physics: NeverScrollableScrollPhysics(),
+            itemCount: content.keys.length,
+            itemBuilder: (c, i) {
+              return Column(
+                children: [
+                  SizedBox(height: 15),
+                  _buildFieldItem(
+                    content.keys.toList()[i],
+                    content.values.toList()[i],
+                  ),
+                ],
+              );
+            },
+          ),
         ],
       ),
     );
@@ -437,7 +439,7 @@ class BucketCreatedDialog extends StatelessWidget {
             textStyle: w400_14p(color: Colors.white),
             borderRadius: 32,
             onPressed: () {
-              Get.until((r)=>r.isFirst);
+              Get.until((r) => r.isFirst);
             },
           ),
           SizedBox(height: 40),

@@ -1,4 +1,6 @@
+import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import '../../controllers/auth_controller.dart';
 import '../config/api_config.dart';
 import '../models/api_response.dart';
 import '../models/login_request.dart';
@@ -8,15 +10,34 @@ import 'base_api_service.dart';
 
 class AuthService extends BaseApiService {
   final GetStorage _storage = GetStorage();
+  AuthController get _authController => Get.find<AuthController>();
 
   Future<ApiResponse<LoginResponse>> login(LoginRequest request) async {
-    return await handleApiCall(
+    print('🔐 AuthService: Attempting login...');
+
+    final response = await handleApiCall(
       () => post(
         ApiConfig.loginEndpoint,
         data: request.toJson(),
       ),
-      fromJson: (data) => LoginResponse.fromJson(data),
+      fromJson: (data) {
+        print('🔐 Login Response Data: $data');
+        return LoginResponse.fromJson(data);
+      },
     );
+
+    print('🔐 Login Success: ${response.success}');
+    print('🔐 Login Message: ${response.message}');
+
+    // Save auth data if login successful
+    if (response.success && response.data != null) {
+      print('🔐 Saving auth data from login response...');
+      await _authController.saveAuthDataFromResponse(response.data!);
+    } else {
+      print('⚠️ Login failed or no data returned');
+    }
+
+    return response;
   }
 
   Future<ApiResponse<Map<String, dynamic>>> register(
@@ -35,7 +56,7 @@ class AuthService extends BaseApiService {
     );
 
     if (response.success) {
-      await clearAuthData();
+      await _authController.clearAuthData();
     }
 
     return response;
@@ -86,40 +107,50 @@ class AuthService extends BaseApiService {
     );
   }
 
-  Future<void> saveAuthData({
-    required String accessToken,
-    required String refreshToken,
+  Future<ApiResponse<Map<String, dynamic>>> verifyRegistrationOtp({
     required Map<String, dynamic> userData,
+    required String otp,
   }) async {
-    await _storage.write(ApiConfig.accessTokenKey, accessToken);
-    await _storage.write(ApiConfig.refreshTokenKey, refreshToken);
-    await _storage.write(ApiConfig.userDataKey, userData);
+    return await handleApiCall(
+      () => post(
+        ApiConfig.verifyOtpEndpoint,
+        data: {
+          'userData': userData,
+          'otp': otp,
+        },
+      ),
+    );
   }
 
-  Future<void> clearAuthData() async {
-    await _storage.remove(ApiConfig.accessTokenKey);
-    await _storage.remove(ApiConfig.refreshTokenKey);
-    await _storage.remove(ApiConfig.userDataKey);
+  Future<ApiResponse<Map<String, dynamic>>> sendOtpByEmail({
+    required String email,
+  }) async {
+    return await handleApiCall(
+      () => post(
+        ApiConfig.sendOtpEmailEndpoint,
+        data: {
+          'email': email,
+        },
+      ),
+    );
   }
 
-  String? getAccessToken() {
-    return _storage.read(ApiConfig.accessTokenKey);
+  Future<ApiResponse<Map<String, dynamic>>> sendOtpByPhone({
+    required String phone,
+  }) async {
+    return await handleApiCall(
+      () => post(
+        ApiConfig.sendOtpPhoneEndpoint,
+        data: {
+          'phone': phone,
+        },
+      ),
+    );
   }
 
-  String? getRefreshToken() {
-    return _storage.read(ApiConfig.refreshTokenKey);
-  }
-
-  UserData? getCurrentUser() {
-    final userData = _storage.read(ApiConfig.userDataKey);
-    if (userData != null) {
-      return UserData.fromJson(userData);
-    }
-    return null;
-  }
-
-  bool isLoggedIn() {
-    final token = getAccessToken();
-    return token != null && token.isNotEmpty;
-  }
+  // Legacy methods - use AuthController instead
+  String? getAccessToken() => _authController.accessToken;
+  String? getRefreshToken() => _authController.refreshToken;
+  UserData? getCurrentUser() => _authController.user;
+  bool isLoggedIn() => _authController.isLoggedIn;
 }

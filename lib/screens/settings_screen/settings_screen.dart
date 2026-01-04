@@ -7,8 +7,10 @@ import 'package:tijori/constants/create_reminder_button.dart';
 
 import '../../constants/app_assets.dart';
 import '../../constants/background_color_widget.dart';
+import '../../controllers/language_controller.dart';
 import '../../routs/route_strings.dart';
 import '../../utils/image_view.dart';
+import '../../widgets/language_bottom_sheet.dart';
 
 class SettingsScreen extends StatefulWidget {
   SettingsScreen({super.key});
@@ -18,7 +20,8 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  @override
+  final languageController = Get.put(LanguageController());
+
   @override
   Widget build(BuildContext context) {
     return BackgroundColorWidget(
@@ -114,40 +117,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                         SizedBox(height: 10),
 
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 16,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(
-                                offset: Offset(0, 1),
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 1,
-                                spreadRadius: 1,
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              ImageView(path: AppAssets.icLanguage, width: 24),
-                              SizedBox(width: 6),
-                              Text('Language'.toUpperCase(), style: w700_18p()),
-                              SizedBox(width: 10),
-                              Text('English'.toUpperCase(), style: w400_14p()),
-                              Spacer(),
-                              RotatedBox(
-                                quarterTurns: 135,
-
-                                child: ImageView(
-                                  path: AppAssets.icDown,
-                                  width: 24,
+                        GestureDetector(
+                          onTap: () {
+                            LanguageBottomSheet.show();
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 16,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                  offset: Offset(0, 1),
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 1,
+                                  spreadRadius: 1,
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
+                            child: Row(
+                              children: [
+                                ImageView(path: AppAssets.icLanguage, width: 24),
+                                SizedBox(width: 6),
+                                Text('Language'.toUpperCase(), style: w700_18p()),
+                                SizedBox(width: 10),
+                                Obx(
+                                  () => Text(
+                                    languageController.currentLanguageName.value.toUpperCase(),
+                                    style: w400_14p(),
+                                  ),
+                                ),
+                                Spacer(),
+                                RotatedBox(
+                                  quarterTurns: 135,
+                                  child: ImageView(
+                                    path: AppAssets.icDown,
+                                    width: 24,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                         SizedBox(height: 10),

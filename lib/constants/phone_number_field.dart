@@ -10,6 +10,9 @@ class PhoneNumberField extends StatelessWidget {
   final Widget? suffixIcon;
   final String? Function(String?)? validator;
   final void Function(String)? onChanged;
+  final TextInputAction? textInputAction;
+  final void Function(String)? onFieldSubmitted;
+  final FocusNode? focusNode;
   String label;
   String? hint;
   bool transparent;
@@ -25,6 +28,9 @@ class PhoneNumberField extends StatelessWidget {
     this.label = '',
     this.validator,
     this.onChanged,
+    this.textInputAction,
+    this.onFieldSubmitted,
+    this.focusNode,
   }) : super(key: key);
 
   @override
@@ -84,10 +90,15 @@ class PhoneNumberField extends StatelessWidget {
                   controller: controller,
                   keyboardType: TextInputType.phone,
                   validator: validator,
+                  maxLength: 8,
                   onChanged: onChanged,
+                  textInputAction: textInputAction,
+                  onFieldSubmitted: onFieldSubmitted,
+                  focusNode: focusNode,
                   style: w600_14p(),
                   decoration: InputDecoration(
                     hintText: hint ?? '000 0000',
+                    counter: Container(width: 0,height: 0,),
                     hintStyle: w600_14p(color: AppColor.c80000000),
                     suffixIcon: Row(
                       mainAxisSize: MainAxisSize.min,

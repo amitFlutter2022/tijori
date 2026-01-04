@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../api/models/register_request.dart';
-import '../../api/services/auth_service.dart';
-import '../../routs/route_strings.dart';
+import '../../../api/models/register_request.dart';
+import '../../../api/services/auth_service.dart';
+import '../../../routs/route_strings.dart';
 
 class PersonalRegisterController extends GetxController {
   final authService = AuthService();
@@ -14,6 +14,13 @@ class PersonalRegisterController extends GetxController {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
+
+  // Focus nodes for keyboard navigation
+  final nameFocusNode = FocusNode();
+  final phoneFocusNode = FocusNode();
+  final emailFocusNode = FocusNode();
+  final passwordFocusNode = FocusNode();
+  final confirmPasswordFocusNode = FocusNode();
 
   final isLoading = false.obs;
   final showPassword = false.obs;
@@ -30,6 +37,11 @@ class PersonalRegisterController extends GetxController {
     emailController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();
+    nameFocusNode.dispose();
+    phoneFocusNode.dispose();
+    emailFocusNode.dispose();
+    passwordFocusNode.dispose();
+    confirmPasswordFocusNode.dispose();
     super.onClose();
   }
 
@@ -47,24 +59,24 @@ class PersonalRegisterController extends GetxController {
 
   String? validateFullName(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter your full name';
+      return 'kPleaseEnterYourFullName'.tr;
     }
     if (value.trim().length < 2) {
-      return 'Full name must be at least 2 characters';
+      return 'kFullNameMustBeAtLeast2Characters'.tr;
     }
     return null;
   }
 
   String? validatePhone(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter your phone number';
+      return 'kPleaseEnterYourPhoneNumber'.tr;
     }
 
     // Remove any spaces or special characters
     final digitsOnly = value.replaceAll(RegExp(r'[^\d]'), '');
 
     if (digitsOnly.length != 8) {
-      return 'Phone number must be exactly 8 digits';
+      return 'kPhoneNumberMustBeExactly8Digits'.tr;
     }
 
     return null;
@@ -72,14 +84,14 @@ class PersonalRegisterController extends GetxController {
 
   String? validateEmail(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter your email';
+      return 'kPleaseEnterYourEmailAddress'.tr;
     }
 
     // Email regex pattern
     final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
 
     if (!emailRegex.hasMatch(value.trim())) {
-      return 'Please enter a valid email';
+      return 'kPleaseEnterAValidEmailAddress'.tr;
     }
 
     return null;
@@ -87,37 +99,37 @@ class PersonalRegisterController extends GetxController {
 
   String? validatePassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter a password';
+      return 'kPleaseEnterAPassword'.tr;
     }
 
     // Check for spaces
     if (value.contains(' ')) {
-      return 'Password should not contain spaces';
+      return 'kPasswordShouldNotContainSpaces'.tr;
     }
 
     // Check minimum length
     if (value.length < 8) {
-      return 'Password must be at least 8 characters';
+      return 'kPasswordMustBeAtLeast8Characters'.tr;
     }
 
     // Check for uppercase letter
     if (!value.contains(RegExp(r'[A-Z]'))) {
-      return 'Password must contain at least 1 uppercase letter';
+      return 'kPasswordMustContain1Uppercase'.tr;
     }
 
     // Check for lowercase letter
     if (!value.contains(RegExp(r'[a-z]'))) {
-      return 'Password must contain at least 1 lowercase letter';
+      return 'kPasswordMustContain1Lowercase'.tr;
     }
 
     // Check for digit
     if (!value.contains(RegExp(r'[0-9]'))) {
-      return 'Password must contain at least 1 number';
+      return 'kPasswordMustContain1Number'.tr;
     }
 
     // Check for special character
     if (!value.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) {
-      return 'Password must contain at least 1 special character';
+      return 'kPasswordMustContain1SpecialChar'.tr;
     }
 
     return null;
@@ -125,11 +137,11 @@ class PersonalRegisterController extends GetxController {
 
   String? validateConfirmPassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please confirm your password';
+      return 'kPleaseConfirmYourPassword'.tr;
     }
 
     if (value != passwordController.text) {
-      return 'Passwords do not match';
+      return 'kPasswordsDoNotMatch'.tr;
     }
 
     return null;
@@ -144,8 +156,8 @@ class PersonalRegisterController extends GetxController {
     // Check terms and conditions
     if (!agreeToTerms.value) {
       Get.snackbar(
-        'Terms Required',
-        'Please accept the terms and conditions',
+        'kTermsRequired'.tr,
+        'kPleaseAcceptTermsAndConditions'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red.shade100,
         colorText: Colors.red.shade900,
@@ -178,8 +190,8 @@ class PersonalRegisterController extends GetxController {
       if (response.success) {
         // Show success message
         Get.snackbar(
-          'Success',
-          response.message ?? 'Registration successful',
+          'kSuccess'.tr,
+          response.message ?? 'kRegistrationSuccessful'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.green.shade100,
           colorText: Colors.green.shade900,
@@ -188,21 +200,34 @@ class PersonalRegisterController extends GetxController {
           duration: const Duration(seconds: 2),
         );
 
+        // Prepare user data for OTP verification
+        final userData = {
+          'fullName': nameController.text.trim(),
+          'email': emailController.text.trim(),
+          'password': passwordController.text,
+          'phone': {
+            'country_code': countryCode,
+            'number': cleanPhoneNumber,
+          },
+          'isCommercial': false,
+        };
+
         // Navigate to OTP screen
         Get.toNamed(
           RouteStrings.otpScreen,
           arguments: {
             'isMobile': true,
-            'isForgotPassword': false,
+            'source': 'personalRegister',
             'email': emailController.text.trim(),
             'phone': '$countryCode$cleanPhoneNumber',
+            'userData': userData,
           },
         );
       } else {
         // Show error message
         Get.snackbar(
-          'Error',
-          response.message ?? 'Registration failed',
+          'kError'.tr,
+          response.message ?? 'kRegistrationFailed'.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.red.shade100,
           colorText: Colors.red.shade900,
@@ -214,8 +239,8 @@ class PersonalRegisterController extends GetxController {
     } catch (e) {
       // Show error message
       Get.snackbar(
-        'Error',
-        'An unexpected error occurred',
+        'kError'.tr,
+        'kAnUnexpectedErrorOccurred'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red.shade100,
         colorText: Colors.red.shade900,

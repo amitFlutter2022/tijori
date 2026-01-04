@@ -16,6 +16,7 @@ class DioClient {
         receiveTimeout: ApiConfig.receiveTimeout,
         sendTimeout: ApiConfig.sendTimeout,
         headers: ApiConfig.headers,
+        responseType: ResponseType.json,
       ),
     );
 

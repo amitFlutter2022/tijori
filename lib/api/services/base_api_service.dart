@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import '../dio_client.dart';
 import '../exceptions/api_exception.dart';
@@ -18,34 +19,70 @@ abstract class BaseApiService {
       if (response.statusCode != null &&
           response.statusCode! >= 200 &&
           response.statusCode! < 300) {
+        // Parse response data if it's a string
+        dynamic responseData = response.data;
+        if (responseData is String) {
+          try {
+            responseData = jsonDecode(responseData);
+          } catch (e) {
+            print('⚠️ Failed to parse response string: $e');
+          }
+        }
+
+        // Ensure responseData is a Map
+        if (responseData is! Map<String, dynamic>) {
+          print('⚠️ Response data is not a Map: ${responseData.runtimeType}');
+          return ApiResponse.error(
+            message: 'Invalid response format',
+            statusCode: response.statusCode,
+          );
+        }
+
         // Success response
-        if (fromJson != null && response.data['data'] != null) {
-          final data = fromJson(response.data['data']);
+        if (fromJson != null && responseData['data'] != null) {
+          final data = fromJson(responseData['data']);
           return ApiResponse.success(
-            message: response.data['message'],
+            message: responseData['message'],
             data: data,
             statusCode: response.statusCode,
           );
         }
 
         return ApiResponse.success(
-          message: response.data['message'],
-          data: response.data['data'],
+          message: responseData['message'],
+          data: responseData['data'],
           statusCode: response.statusCode,
         );
       } else {
+        // Parse error response data if it's a string
+        dynamic responseData = response.data;
+        if (responseData is String) {
+          try {
+            responseData = jsonDecode(responseData);
+          } catch (e) {
+            print('⚠️ Failed to parse error response string: $e');
+          }
+        }
+
         return ApiResponse.error(
-          message: response.data['message'] ?? 'Something went wrong',
+          message: responseData is Map ? (responseData['message'] ?? 'Something went wrong') : 'Something went wrong',
           statusCode: response.statusCode,
         );
       }
     } on DioException catch (e) {
+      print('❌ API Error: ${e.response?.statusCode}');
+      print('❌ Error Message: ${e.message}');
+      print('❌ Error Response: ${e.response?.data}');
+      print('❌ Request Headers: ${e.requestOptions.headers}');
+      print('❌ Request URL: ${e.requestOptions.baseUrl}${e.requestOptions.path}');
+
       final apiException = ApiException.fromDioException(e);
       return ApiResponse.error(
         message: apiException.message,
         statusCode: apiException.statusCode,
       );
     } catch (e) {
+      print('❌ Unexpected Error: ${e.toString()}');
       return ApiResponse.error(
         message: 'Unexpected error: ${e.toString()}',
         statusCode: 0,
@@ -63,29 +100,65 @@ abstract class BaseApiService {
       if (response.statusCode != null &&
           response.statusCode! >= 200 &&
           response.statusCode! < 300) {
-        final List<dynamic> dataList = response.data['data'] ?? [];
+        // Parse response data if it's a string
+        dynamic responseData = response.data;
+        if (responseData is String) {
+          try {
+            responseData = jsonDecode(responseData);
+          } catch (e) {
+            print('⚠️ Failed to parse response string: $e');
+          }
+        }
+
+        // Ensure responseData is a Map
+        if (responseData is! Map<String, dynamic>) {
+          print('⚠️ Response data is not a Map: ${responseData.runtimeType}');
+          return ApiResponse.error(
+            message: 'Invalid response format',
+            statusCode: response.statusCode,
+          );
+        }
+
+        final List<dynamic> dataList = responseData['data'] ?? [];
         final List<T> items = dataList
             .map((item) => fromJson(item as Map<String, dynamic>))
             .toList();
 
         return ApiResponse.success(
-          message: response.data['message'],
+          message: responseData['message'],
           data: items,
           statusCode: response.statusCode,
         );
       } else {
+        // Parse error response data if it's a string
+        dynamic responseData = response.data;
+        if (responseData is String) {
+          try {
+            responseData = jsonDecode(responseData);
+          } catch (e) {
+            print('⚠️ Failed to parse error response string: $e');
+          }
+        }
+
         return ApiResponse.error(
-          message: response.data['message'] ?? 'Something went wrong',
+          message: responseData is Map ? (responseData['message'] ?? 'Something went wrong') : 'Something went wrong',
           statusCode: response.statusCode,
         );
       }
     } on DioException catch (e) {
+      print('❌ API Error: ${e.response?.statusCode}');
+      print('❌ Error Message: ${e.message}');
+      print('❌ Error Response: ${e.response?.data}');
+      print('❌ Request Headers: ${e.requestOptions.headers}');
+      print('❌ Request URL: ${e.requestOptions.baseUrl}${e.requestOptions.path}');
+
       final apiException = ApiException.fromDioException(e);
       return ApiResponse.error(
         message: apiException.message,
         statusCode: apiException.statusCode,
       );
     } catch (e) {
+      print('❌ Unexpected Error: ${e.toString()}');
       return ApiResponse.error(
         message: 'Unexpected error: ${e.toString()}',
         statusCode: 0,
