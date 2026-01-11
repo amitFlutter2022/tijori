@@ -1,57 +1,32 @@
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:tijori/constants/app_button.dart';
 import 'package:tijori/constants/app_color.dart';
 import 'package:tijori/constants/custom_text_field.dart';
+import 'package:tijori/screens/add_bucket/contract_bucket/contract_bucket_controller.dart';
 
 import '../../../constants/app_assets.dart';
 import '../../../constants/app_font.dart';
 import '../../../constants/background_color_widget.dart';
 import '../../../constants/create_reminder_button.dart';
-import '../../../constants/phone_number_field.dart';
 import '../../../constants/settings_button.dart';
 import '../../../utils/image_view.dart';
 
-class DocumentsContractFieldsScreen extends StatefulWidget {
+// Import DocumentData from controller
+export 'contract_bucket_controller.dart' show DocumentData;
+
+class DocumentsContractFieldsScreen extends GetView<ContractBucketController> {
   DocumentsContractFieldsScreen({super.key});
-
-  @override
-  State<DocumentsContractFieldsScreen> createState() =>
-      _DocumentsContractFieldsScreenState();
-}
-
-class _DocumentsContractFieldsScreenState
-    extends State<DocumentsContractFieldsScreen> {
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _descriptionController = TextEditingController();
-  final TextEditingController _documentController = TextEditingController();
-
-  String? _selectedCategory;
-  bool _agreeToTerms = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedCategory = 'contract'; // Default selection
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _descriptionController.dispose();
-    _documentController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     return BackgroundColorWidget(
       colors: [Color(0XFFF5F5F5), Color(0XFFBDEBF5)],
-
       child: SafeArea(
         child: Scaffold(
           backgroundColor: Colors.transparent,
-
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -80,35 +55,26 @@ class _DocumentsContractFieldsScreenState
                               children: [
                                 ImageView(path: AppAssets.icFolder, width: 24),
                                 SizedBox(width: 2),
-
                                 Text('Bucket:', style: w600_18p()),
-                                Text(
-                                  ' Constuction Villa Hazmi',
-                                  style: w700_18p(),
-                                ),
+                                Text(' ${controller.bucketName}', style: w700_18p()),
                               ],
                             ),
                             SizedBox(height: 10),
                             Row(
                               mainAxisSize: MainAxisSize.min,
-
                               children: [
                                 SizedBox(width: 2),
-
                                 Text('Type:', style: w600_18p()),
                                 Text(' Contract', style: w700_18p()),
                               ],
                             ),
-
                             SizedBox(height: 10),
                             Row(
                               mainAxisSize: MainAxisSize.min,
-
                               children: [
                                 SizedBox(width: 2),
-
                                 Text('Category:', style: w600_18p()),
-                                Text(' Construction', style: w700_18p()),
+                                Text(' ${controller.subCategoryName}', style: w700_18p()),
                               ],
                             ),
                           ],
@@ -121,7 +87,6 @@ class _DocumentsContractFieldsScreenState
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text('About documents', style: w700_28p()),
-
                           Container(
                             padding: EdgeInsets.all(10),
                             decoration: BoxDecoration(
@@ -148,43 +113,34 @@ class _DocumentsContractFieldsScreenState
 
                       SizedBox(height: 20),
 
-                      _buildAchievmentCard(
-                        title: '1st Document',
-                        content: {
-                          'Type of document': 'Sponsorship of the Contract',
-                          'Upload the document':
-                              'Upload the file (PDF, Word...)',
-                          'Start Date': 'Select a Start Date (Optional)',
-                          'End date': 'Select an End date',
-                          'Extension Date': 'Select an Extension Date',
-                        },
-                      ),
-                      SizedBox(height: 24),
-
-                      _buildAchievmentCard(
-                        title: '2nd Document',
-                        content: {
-                          'Type of document': 'Sponsorship of the Contract',
-                          'Upload the document':
-                              'Upload the file (PDF, Word...)',
-                          'Start Date': 'Select a Start Date (Optional)',
-                          'End date': 'Select an End date',
-                          'Extension Date': 'Select an Extension Date',
-                        },
+                      // Remarks field
+                      CustomTextField(
+                        label: 'Remarks',
+                        hint: 'Enter remarks about the documents (Optional)',
+                        controller: controller.documentsRemarksController,
+                        maxLines: 3,
+                        isRequired: false,
                       ),
 
-                      SizedBox(height: 24),
-                      _buildAchievmentCard(
-                        title: '3rd Document',
-                        content: {
-                          'Type of document': 'Sponsorship of the Contract',
-                          'Upload the document':
-                              'Upload the file (PDF, Word...)',
-                          'Start Date': 'Select a Start Date (Optional)',
-                          'End date': 'Select an End date',
-                          'Extension Date': 'Select an Extension Date',
-                        },
-                      ),
+                      SizedBox(height: 20),
+
+                      // Dynamic document cards
+                      Obx(() => Column(
+                        children: List.generate(
+                          controller.documentsList.length,
+                          (index) {
+                            final doc = controller.documentsList[index];
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 24),
+                              child: _buildDocumentCard(
+                                title: '${_getOrdinal(index + 1)} Document',
+                                documentData: doc,
+                                index: index,
+                              ),
+                            );
+                          },
+                        ),
+                      )),
 
                       SizedBox(height: 15),
                       Align(
@@ -195,23 +151,25 @@ class _DocumentsContractFieldsScreenState
                             borderRadius: BorderRadius.circular(32),
                           ),
                           child: TextButton.icon(
-                            onPressed: () {},
+                            onPressed: () => controller.addDocument(),
                             icon: ImageView(path: AppAssets.icAdd, width: 18),
                             label: Text('Add more document', style: w400_14p()),
                           ),
                         ),
                       ),
+
                       SizedBox(height: 15),
-                      AppButton.gradient(
-                        text: 'add my bucket'.toUpperCase(),
-                        onPressed: () {
-                          Get.bottomSheet(
-                            BucketCreatedDialog(),
-                            isScrollControlled: true,
-                          );
-                        },
+
+                      Obx(() => AppButton.gradient(
+                        text: controller.isLoading.value
+                          ? 'CREATING...'
+                          : 'add my bucket'.toUpperCase(),
+                        onPressed: controller.isLoading.value
+                          ? (){}
+                          : () => controller.createContractBucket(),
                         textStyle: w400_14p(color: Colors.white),
-                      ),
+                      )),
+
                       SizedBox(height: 40),
                     ],
                   ),
@@ -224,9 +182,10 @@ class _DocumentsContractFieldsScreenState
     );
   }
 
-  static Widget _buildAchievmentCard({
+  Widget _buildDocumentCard({
     required String title,
-    required Map<String, String> content,
+    required DocumentData documentData,
+    required int index,
   }) {
     return Container(
       padding: EdgeInsets.all(16),
@@ -238,97 +197,110 @@ class _DocumentsContractFieldsScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: w600_14p()),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(title, style: w600_14p()),
+              // Only show delete button if it's not the first document (index 0)
+              if (index > 0)
+                IconButton(
+                  icon: Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                  padding: EdgeInsets.zero,
+                  constraints: BoxConstraints(),
+                  onPressed: () => controller.removeDocument(index),
+                ),
+            ],
+          ),
+          SizedBox(height: 15),
 
-          ListView.builder(
-            shrinkWrap: true,
-            physics: NeverScrollableScrollPhysics(),
-            itemCount: content.keys.length,
-            itemBuilder: (c, i) {
-              return Column(
-                children: [
-                  SizedBox(height: 15),
-                  _buildFieldItem(
-                    content.keys.toList()[i],
-                    content.values.toList()[i],
-                  ),
-                ],
-              );
+          CustomTextField(
+            label: 'Type of document',
+            hint: 'Enter document type',
+            controller: documentData.typeController,
+            isRequired: true,
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Document type is required';
+              }
+              return null;
             },
           ),
-        ],
-      ),
-    );
-  }
 
-  static Widget _buildDetailItem(String text, {bool isLink = false}) {
-    return Text(text, style: w700_14p(color: AppColor.cFA3A63));
-  }
-
-  static Widget _buildFieldItem(
-    String name,
-    String value, {
-    bool isRequired = false,
-  }) {
-    return // Full Name Field
-    CustomTextField(
-      label: name,
-      hint: value,
-
-      isRequired: isRequired,
-
-      validator: (value) {
-        if (value == null || value.isEmpty) {
-          return 'Please enter your full name';
-        }
-        return null;
-      },
-    );
-  }
-
-  static Widget _buildMobileFieldItem(String name, String value) {
-    return // Full Name Field
-    PhoneNumberField(
-      label: name,
-      // hint: ,
-      controller: TextEditingController(text: value),
-
-      isRequired: false,
-      transparent: false,
-      validator: (value) {
-        if (value == null || value.isEmpty) {
-          return 'Please enter your full name';
-        }
-        return null;
-      },
-    );
-  }
-
-  static Widget _buildPaymentCard({
-    required String title,
-    required String amount,
-    required String date,
-    required String status,
-  }) {
-    return Container(
-      padding: EdgeInsets.all(16),
-      width: Get.width,
-      decoration: BoxDecoration(
-        border: BoxBorder.all(width: 1, color: Color(0X0d000000)),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: w600_14p()),
-          SizedBox(height: 15),
-          _buildFieldItem('Amount of the payment', amount),
           SizedBox(height: 15),
 
-          _buildFieldItem('Due date of payment', date),
+          // File upload field
+          Obx(() => CustomTextField(
+            label: 'Upload the document',
+            hint: documentData.fileName.value.isEmpty
+              ? 'Select file (PDF, Word...)'
+              : documentData.fileName.value,
+            readOnly: true,
+            onTap: () => _pickDocument(documentData),
+            suffixIcon: Icon(Icons.upload_file, size: 20),
+            isRequired: false,
+          )),
+
           SizedBox(height: 15),
 
-          _buildFieldItem('When I get notified', status),
+          CustomTextField(
+            label: 'Start Date',
+            hint: 'Select start date (Optional)',
+            controller: documentData.startDateController,
+            readOnly: true,
+            onTap: () => _selectDate(
+              Get.context!,
+              documentData.startDateController,
+              allowPastDates: true,
+            ),
+            suffixIcon: Icon(Icons.calendar_today, size: 20),
+            isRequired: false,
+          ),
+
+          SizedBox(height: 15),
+
+          CustomTextField(
+            label: 'End date',
+            hint: 'Select end date',
+            controller: documentData.endDateController,
+            readOnly: true,
+            onTap: () => _selectDate(
+              Get.context!,
+              documentData.endDateController,
+              allowPastDates: false,
+            ),
+            suffixIcon: Icon(Icons.calendar_today, size: 20),
+            isRequired: true,
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'End date is required';
+              }
+              // Validate end date is after start date
+              if (documentData.startDateController.text.trim().isNotEmpty) {
+                final startDate = DateTime.tryParse(documentData.startDateController.text.trim());
+                final endDate = DateTime.tryParse(value.trim());
+                if (startDate != null && endDate != null && endDate.isBefore(startDate)) {
+                  return 'End date must be after start date';
+                }
+              }
+              return null;
+            },
+          ),
+
+          SizedBox(height: 15),
+
+          CustomTextField(
+            label: 'Extension Date',
+            hint: 'Select extension date (Optional)',
+            controller: documentData.extensionDateController,
+            readOnly: true,
+            onTap: () => _selectDate(
+              Get.context!,
+              documentData.extensionDateController,
+              allowPastDates: false,
+            ),
+            suffixIcon: Icon(Icons.calendar_today, size: 20),
+            isRequired: false,
+          ),
         ],
       ),
     );
@@ -339,112 +311,99 @@ class _DocumentsContractFieldsScreenState
       padding: EdgeInsets.all(16),
       child: Row(
         children: [
-          // Profile Image
           BackButton(),
           Spacer(),
-
-          // Create Reminder Button
           CreateReminderButton(),
           SizedBox(width: 10),
-          // Menu Button
           SettingsButton(),
         ],
       ),
     );
   }
-}
 
-class BucketCreatedDialog extends StatelessWidget {
-  BucketCreatedDialog({super.key});
+  // Helper function to convert numbers to ordinal strings
+  String _getOrdinal(int number) {
+    if (number >= 11 && number <= 13) return '${number}th';
+    switch (number % 10) {
+      case 1:
+        return '${number}st';
+      case 2:
+        return '${number}nd';
+      case 3:
+        return '${number}rd';
+      default:
+        return '${number}th';
+    }
+  }
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Close button
-          Align(
-            alignment: Alignment.topRight,
-            child: GestureDetector(
-              onTap: () {
-                Get.back();
-              },
-              child: Icon(Icons.close, size: 28, color: Colors.black87),
+  // Helper function to show date picker
+  Future<void> _selectDate(
+    BuildContext context,
+    TextEditingController controller, {
+    bool allowPastDates = false,
+  }) async {
+    final DateTime now = DateTime.now();
+    final DateTime initialDate = allowPastDates ? now : now.add(Duration(days: 1));
+    final DateTime firstDate = allowPastDates ? DateTime(1900) : now;
+    final DateTime lastDate = DateTime(2100);
+
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.light(
+              primary: AppColor.cFA3A63,
+              onPrimary: Colors.white,
+              onSurface: Colors.black,
             ),
           ),
-
-          SizedBox(height: 20),
-
-          // Success Icon
-          Container(
-            alignment: Alignment.topCenter,
-            height: 230,
-            width: Get.width,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  child: Column(
-                    children: [
-                      Container(
-                        margin: EdgeInsets.only(top: 32),
-                        width: 195,
-                        height: 195,
-                        decoration: BoxDecoration(
-                          color: AppColor.cF3FAFC,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Align(
-                  alignment: AlignmentGeometry.topCenter,
-                  child: Container(
-                    margin: EdgeInsets.only(top: 0),
-                    child: ImageView(path: AppAssets.icBucketAdded, width: 180),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          SizedBox(height: 10),
-
-          // Success Title
-          Text('Bucket successfully Added', style: w700_28p()),
-
-          SizedBox(height: 10),
-
-          // Success Message
-          Text(
-            'Congrats! Your Bucket was added successfully.',
-            style: w400_14p(),
-          ),
-
-          SizedBox(height: 32),
-
-          // Continue Button
-          AppButton.solid(
-            text: 'Go back to My Homepage'.toUpperCase(),
-            backgroundColor: AppColor.cFA3A63,
-            textStyle: w400_14p(color: Colors.white),
-            borderRadius: 32,
-            onPressed: () {
-              Get.until((r) => r.isFirst);
-            },
-          ),
-          SizedBox(height: 40),
-        ],
-      ),
+          child: child!,
+        );
+      },
     );
+
+    if (picked != null) {
+      // Format the date as YYYY-MM-DD
+      controller.text = '${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+    }
+  }
+
+  // Helper function to pick document file
+  Future<void> _pickDocument(DocumentData documentData) async {
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf', 'doc', 'docx'],
+        allowMultiple: false,
+      );
+
+      if (result != null && result.files.single.path != null) {
+        final file = File(result.files.single.path!);
+        final fileName = result.files.single.name;
+
+        // Store file and filename
+        documentData.file = file;
+        documentData.fileName.value = fileName;
+
+        print('📄 Document selected: $fileName');
+        print('📄 File path: ${file.path}');
+      }
+    } catch (e) {
+      print('❌ Error picking document: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to pick document',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade100,
+        colorText: Colors.red.shade900,
+        margin: const EdgeInsets.all(16),
+        borderRadius: 8,
+        duration: const Duration(seconds: 3),
+      );
+    }
   }
 }

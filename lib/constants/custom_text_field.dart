@@ -7,6 +7,7 @@ import 'app_font.dart';
 class CustomTextField extends StatelessWidget {
   final String label;
   final String? hint;
+  final VoidCallback? onTap;
   final TextEditingController? controller;
   final bool isPassword;
   final Widget? suffixIcon;
@@ -36,6 +37,7 @@ class CustomTextField extends StatelessWidget {
     this.isPassword = false,
     this.suffixIcon,
     this.prefixIcon,
+    this.onTap,
     this.keyboardType,
     this.validator,
     this.onChanged,
@@ -68,64 +70,67 @@ class CustomTextField extends StatelessWidget {
             ),
           ),
         // Text Field with rounded background
-        Container(
-          decoration: BoxDecoration(
-            color: transparent ? Colors.transparent : Colors.grey[50],
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: TextFormField(
-            controller: controller,
-            obscureText: isPassword,
-            keyboardType: keyboardType,
-            validator: validator,
-            onChanged: onChanged,
-            readOnly: readOnly,
-            enabled: !readOnly,
-            maxLines: isPassword ? 1 : maxLines,
-            maxLength: maxLength,
-            textCapitalization: textCapitalization,
-            inputFormatters: inputFormatters,
-            textInputAction: textInputAction,
-            onFieldSubmitted: onFieldSubmitted,
-            focusNode: focusNode,
-            style: w600_14p(),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: w600_14p(color: AppColor.c80000000),
-              suffixIcon: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [suffixIcon ?? Container(width: 0)],
-              ),
-              prefixIcon: prefixIcon,
-              counterText: showCounter ? null : '',
-              contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 15, 0, 15),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(24),
-                borderSide: BorderSide.none,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(24),
-                borderSide: BorderSide.none,
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(24),
-                borderSide: const BorderSide(
-                  color: Color(0xFF4ECDC4),
-                  width: 1.5,
+        GestureDetector(
+          onTap:onTap,
+          child: Container(
+            decoration: BoxDecoration(
+              color: transparent ? Colors.transparent : Colors.grey[50],
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: TextFormField(
+              controller: controller,
+              obscureText: isPassword,
+              keyboardType: keyboardType,
+              validator: validator,
+              onChanged: onChanged,
+              readOnly: readOnly,
+              enabled: !readOnly,
+              maxLines: isPassword ? 1 : maxLines,
+              maxLength: maxLength,
+              textCapitalization: textCapitalization,
+              inputFormatters: inputFormatters,
+              textInputAction: textInputAction,
+              onFieldSubmitted: onFieldSubmitted,
+              focusNode: focusNode,
+              style: w600_14p(),
+              decoration: InputDecoration(
+                hintText: hint,
+                hintStyle: w600_14p(color: AppColor.c80000000),
+                suffixIcon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [suffixIcon ?? Container(width: 0)],
                 ),
+                prefixIcon: prefixIcon,
+                counterText: showCounter ? null : '',
+                contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 15, 0, 15),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(24),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(24),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(24),
+                  borderSide: const BorderSide(
+                    color: Color(0xFF4ECDC4),
+                    width: 1.5,
+                  ),
+                ),
+                errorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(24),
+                  borderSide: const BorderSide(color: Colors.red, width: 1),
+                ),
+                focusedErrorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(24),
+                  borderSide: const BorderSide(color: Colors.red, width: 1.5),
+                ),
+                filled: true,
+                fillColor: transparent
+                    ? Colors.transparent
+                    : Colors.black.withOpacity(0.03),
               ),
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(24),
-                borderSide: const BorderSide(color: Colors.red, width: 1),
-              ),
-              focusedErrorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(24),
-                borderSide: const BorderSide(color: Colors.red, width: 1.5),
-              ),
-              filled: true,
-              fillColor: transparent
-                  ? Colors.transparent
-                  : Colors.black.withOpacity(0.03),
             ),
           ),
         ),

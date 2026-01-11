@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../api/models/category_model.dart';
@@ -17,6 +19,10 @@ class AddBucketController extends GetxController {
   final isLoading = false.obs;
   final categories = <CategoryModel>[].obs;
   final selectedCategoryId = ''.obs;
+
+  // File upload support
+  File? uploadedFile;
+  final fileName = ''.obs;
 
   @override
   void onInit() {
@@ -95,6 +101,38 @@ class AddBucketController extends GetxController {
     }
   }
 
+  /// Pick document file
+  Future<void> pickDocument() async {
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf', 'doc', 'docx', 'jpeg', 'jpg', 'png', 'rtf', 'xls', 'xlsx'],
+        allowMultiple: false,
+      );
+
+      if (result != null && result.files.single.path != null) {
+        uploadedFile = File(result.files.single.path!);
+        fileName.value = result.files.single.name;
+        documentController.text = result.files.single.name;
+
+        print('📄 Document selected: ${fileName.value}');
+        print('📄 File path: ${uploadedFile!.path}');
+      }
+    } catch (e) {
+      print('❌ Error picking document: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to pick document',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade100,
+        colorText: Colors.red.shade900,
+        margin: const EdgeInsets.all(16),
+        borderRadius: 8,
+        duration: const Duration(seconds: 3),
+      );
+    }
+  }
+
   /// Map category names to routes
   String? _getCategoryRoute(String categoryName) {
     // Normalize category name (uppercase, trim)
@@ -145,10 +183,56 @@ class AddBucketController extends GetxController {
   }
 
   void onNextPressed() {
+    // Validate bucket name
+    if (nameController.text.trim().isEmpty) {
+      Get.snackbar(
+        'kError'.tr,
+        'Please enter a bucket name',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade100,
+        colorText: Colors.red.shade900,
+        margin: const EdgeInsets.all(16),
+        borderRadius: 8,
+        duration: const Duration(seconds: 2),
+      );
+      return;
+    }
+
+    // Validate bucket description
+    if (descriptionController.text.trim().isEmpty) {
+      Get.snackbar(
+        'kError'.tr,
+        'Please enter a bucket description',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade100,
+        colorText: Colors.red.shade900,
+        margin: const EdgeInsets.all(16),
+        borderRadius: 8,
+        duration: const Duration(seconds: 2),
+      );
+      return;
+    }
+
+    // Validate category selection
     if (selectedCategoryId.value.isEmpty) {
       Get.snackbar(
         'kError'.tr,
         'Please select a category',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade100,
+        colorText: Colors.red.shade900,
+        margin: const EdgeInsets.all(16),
+        borderRadius: 8,
+        duration: const Duration(seconds: 2),
+      );
+      return;
+    }
+
+    // Validate file upload (mandatory)
+    if (uploadedFile == null) {
+      Get.snackbar(
+        'kError'.tr,
+        'Please upload a document',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red.shade100,
         colorText: Colors.red.shade900,
@@ -182,7 +266,7 @@ class AddBucketController extends GetxController {
     final route = _getCategoryRoute(selectedCategory.name);
 
     if (route != null) {
-      // Pass category ID, bucket name, description, and hasSubCategories flag to the next screen
+      // Pass category ID, bucket name, description, uploaded file, and hasSubCategories flag to the next screen
       Get.toNamed(
         route,
         arguments: {
@@ -190,6 +274,8 @@ class AddBucketController extends GetxController {
           'categoryName': selectedCategory.name,
           'bucketName': nameController.text.trim(),
           'bucketDescription': descriptionController.text.trim(),
+          'uploadedFile': uploadedFile,
+          'uploadedFileName': fileName.value,
           'hasSubCategories': selectedCategory.hasSubCategories,
         },
       );

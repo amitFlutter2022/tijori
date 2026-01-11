@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../api/models/subcategory_model.dart';
@@ -9,9 +10,14 @@ class ChooseWarrantyCategoryController extends GetxController {
   final isLoading = false.obs;
   final subcategories = <SubcategoryModel>[].obs;
   final selectedSubcategoryId = ''.obs;
+  final selectedSubcategoryName = ''.obs;
 
   String categoryId = '';
   String categoryName = '';
+  String bucketName = '';
+  String bucketDescription = '';
+  File? uploadedFile;
+  String uploadedFileName = '';
 
   @override
   void onInit() {
@@ -22,9 +28,15 @@ class ChooseWarrantyCategoryController extends GetxController {
     if (args != null) {
       categoryId = args['categoryId'] ?? '';
       categoryName = args['categoryName'] ?? '';
+      bucketName = args['bucketName'] ?? '';
+      bucketDescription = args['bucketDescription'] ?? '';
+      uploadedFile = args['uploadedFile'];
+      uploadedFileName = args['uploadedFileName'] ?? '';
 
       print('📜 ChooseWarrantyCategoryController: Category ID: $categoryId');
       print('📜 ChooseWarrantyCategoryController: Category Name: $categoryName');
+      print('📜 ChooseWarrantyCategoryController: Bucket Name: $bucketName');
+      print('📜 ChooseWarrantyCategoryController: Uploaded File: $uploadedFileName');
 
       // Fetch subcategories for this category
       fetchSubcategories();
@@ -48,6 +60,7 @@ class ChooseWarrantyCategoryController extends GetxController {
         // Set the first subcategory as default if available
         if (subcategories.isNotEmpty) {
           selectedSubcategoryId.value = subcategories.first.id;
+          selectedSubcategoryName.value = subcategories.first.name;
         }
 
         print('✅ Fetched ${subcategories.length} subcategories');
@@ -82,9 +95,10 @@ class ChooseWarrantyCategoryController extends GetxController {
     }
   }
 
-  void selectSubcategory(String subcategoryId) {
+  void selectSubcategory(String subcategoryId, String name) {
     print('🎯 Selecting subcategory: $subcategoryId');
     selectedSubcategoryId.value = subcategoryId;
+    selectedSubcategoryName.value = name;
     print('🎯 Selected subcategory ID is now: ${selectedSubcategoryId.value}');
 
     // Find and log the subcategory name

@@ -139,18 +139,22 @@ class AddBucketScreen extends GetView<AddBucketController> {
                         SizedBox(height: 15),
                         _buildCategoryGrid(),
                         SizedBox(height: 15),
-                        CustomTextField(
+                        Obx(() => CustomTextField(
                           controller: controller.documentController,
                           label: MyApp.isCommercial ? 'Upload the contract' : 'Enter a document',
-                          hint: MyApp.isCommercial
-                              ? 'Upload the file (PDF, Jpeg, Docx, RTF, Wps, Xsl...)'
-                              : "Upload the file (PDF, Word...)",
-                          isRequired: MyApp.isCommercial,
+                          hint: controller.fileName.value.isEmpty
+                              ? (MyApp.isCommercial
+                                  ? 'Upload the file (PDF, Jpeg, Docx, RTF, Wps, Xsl...)'
+                                  : "Upload the file (PDF, Word...)")
+                              : controller.fileName.value,
+                          isRequired: true,
+                          readOnly: true,
+                          onTap: () => controller.pickDocument(),
                           suffixIcon: ImageView(
                             path: AppAssets.icUpload,
                             width: 24,
                           ),
-                        ),
+                        )),
                         SizedBox(height: 15),
                         AppButton.gradient(
                           text: 'Next'.toUpperCase(),

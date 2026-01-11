@@ -129,10 +129,21 @@ class ChooseContractCategoryScreen extends GetView<ChooseContractCategoryControl
                               return;
                             }
 
+                            Map<String,dynamic> arguments={
+                              'categoryId': controller.categoryId,
+                              'categoryName': controller.categoryName,
+                              'bucketName': controller.bucketName,
+                              'bucketDescription': controller.bucketDescription,
+                              'uploadedFile': controller.uploadedFile,
+                              'uploadedFileName': controller.uploadedFileName,
+                              'subCategoryName': controller.selectedSubcategoryName,
+                              'subCategoryId': controller.selectedSubcategoryId,
+                            };
+
                             Get.toNamed(
                               MyApp.isCommercial
                                   ? RouteStrings.commercialAboutContractFieldsScreen
-                                  : RouteStrings.aboutContractFieldsScreen,
+                                  : RouteStrings.aboutContractFieldsScreen,arguments: arguments
                             );
                           },
                           textStyle: w400_14p(color: Colors.white),
@@ -182,7 +193,7 @@ class ChooseContractCategoryScreen extends GetView<ChooseContractCategoryControl
 
             return GestureDetector(
               onTap: () {
-                controller.selectSubcategory(subcategory.id);
+                controller.selectSubcategory(subcategory.id, subcategory.name);
               },
               child: Container(
                 padding: EdgeInsets.only(left: 20),

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../api/models/subcategory_model.dart';
@@ -9,11 +10,14 @@ class ChooseContractCategoryController extends GetxController {
   final isLoading = false.obs;
   final subcategories = <SubcategoryModel>[].obs;
   final selectedSubcategoryId = ''.obs;
+  final selectedSubcategoryName = ''.obs;
 
   String categoryId = '';
   String categoryName = '';
   String bucketName = '';
   String bucketDescription = '';
+  File? uploadedFile;
+  String uploadedFileName = '';
 
   @override
   void onInit() {
@@ -26,10 +30,13 @@ class ChooseContractCategoryController extends GetxController {
       categoryName = args['categoryName'] ?? '';
       bucketName = args['bucketName'] ?? '';
       bucketDescription = args['bucketDescription'] ?? '';
+      uploadedFile = args['uploadedFile'];
+      uploadedFileName = args['uploadedFileName'] ?? '';
 
       print('🏗️ ChooseContractCategoryController: Category ID: $categoryId');
       print('🏗️ ChooseContractCategoryController: Category Name: $categoryName');
       print('🏗️ ChooseContractCategoryController: Bucket Name: $bucketName');
+      print('🏗️ ChooseContractCategoryController: Uploaded File: $uploadedFileName');
 
       // Fetch subcategories for this category
       fetchSubcategories();
@@ -53,6 +60,7 @@ class ChooseContractCategoryController extends GetxController {
         // Set the first subcategory as default if available
         if (subcategories.isNotEmpty) {
           selectedSubcategoryId.value = subcategories.first.id;
+          selectedSubcategoryName.value = subcategories.first.name;
         }
 
         print('✅ Fetched ${subcategories.length} subcategories');
@@ -87,9 +95,10 @@ class ChooseContractCategoryController extends GetxController {
     }
   }
 
-  void selectSubcategory(String subcategoryId) {
+  void selectSubcategory(String subcategoryId, String name) {
     print('🎯 Selecting subcategory: $subcategoryId');
     selectedSubcategoryId.value = subcategoryId;
+    selectedSubcategoryName.value = name;
     print('🎯 Selected subcategory ID is now: ${selectedSubcategoryId.value}');
 
     // Find and log the subcategory name
@@ -99,51 +108,5 @@ class ChooseContractCategoryController extends GetxController {
     }
   }
 
-  void onNextPressed() {
-    if (selectedSubcategoryId.value.isEmpty) {
-      Get.snackbar(
-        'kError'.tr,
-        'Please select a subcategory',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.shade100,
-        colorText: Colors.red.shade900,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 8,
-        duration: const Duration(seconds: 2),
-      );
-      return;
-    }
 
-    // Find the selected subcategory
-    final subcategory = subcategories.firstWhereOrNull(
-      (sub) => sub.id == selectedSubcategoryId.value,
-    );
-
-    if (subcategory == null) {
-      Get.snackbar(
-        'kError'.tr,
-        'Selected subcategory not found',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.shade100,
-        colorText: Colors.red.shade900,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 8,
-        duration: const Duration(seconds: 2),
-      );
-      return;
-    }
-
-    // Navigate to AboutContractFieldsScreen with all data
-    Get.toNamed(
-      '/aboutContractFieldsScreen',
-      arguments: {
-        'bucketName': bucketName,
-        'bucketDescription': bucketDescription,
-        'categoryId': categoryId,
-        'categoryName': categoryName,
-        'subCategoryId': subcategory.id,
-        'subCategoryName': subcategory.name,
-      },
-    );
-  }
 }

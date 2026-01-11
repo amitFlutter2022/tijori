@@ -124,7 +124,18 @@ class ChooseWarrantyCategoryScreen extends GetView<ChooseWarrantyCategoryControl
                               return;
                             }
 
-                            Get.toNamed(RouteStrings.aboutWarrantyFieldsScreen);
+                            Map<String,dynamic> arguments={
+                              'categoryId': controller.categoryId,
+                              'categoryName': controller.categoryName,
+                              'bucketName': controller.bucketName,
+                              'bucketDescription': controller.bucketDescription,
+                              'uploadedFile': controller.uploadedFile,
+                              'uploadedFileName': controller.uploadedFileName,
+                              'subCategoryName': controller.selectedSubcategoryName,
+                              'subCategoryId': controller.selectedSubcategoryId,
+                            };
+
+                            Get.toNamed(RouteStrings.aboutWarrantyFieldsScreen, arguments: arguments);
                           },
                           textStyle: w400_14p(color: Colors.white),
                         ),
@@ -173,7 +184,7 @@ class ChooseWarrantyCategoryScreen extends GetView<ChooseWarrantyCategoryControl
 
             return GestureDetector(
               onTap: () {
-                controller.selectSubcategory(subcategory.id);
+                controller.selectSubcategory(subcategory.id, subcategory.name);
               },
               child: Container(
                 padding: EdgeInsets.only(left: 20),
